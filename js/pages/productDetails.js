@@ -14,6 +14,14 @@ import {
   getServiceConditionLabel,
 } from "../modules/services.js";
 
+import {
+  createProductIdentity,
+  getProductIdentity,
+  revokeProductIdentity,
+  regenerateProductIdentity,
+  getProductIdentityHistory,
+} from "../modules/qrIdentity.js";
+
 import { getCurrentUser } from "../auth/sessionService.js";
 
 import {
@@ -40,6 +48,8 @@ const icons = {
   check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/></svg>`,
   back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5m7 7-7-7 7-7"/></svg>`,
   wrench: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18a2.1 2.1 0 0 0 3 3l5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3 3.7-3.7Z"/></svg>`,
+  qr: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>`,
+  copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>`,
 };
 
 const STATUS_LABELS = {
@@ -184,14 +194,11 @@ const renderServiceHistory = (productId) => {
     return `
       <div class="product-details-service-empty">
         <span>${icons.wrench}</span>
-
         <h3>No service history yet</h3>
-
         <p>
           Repairs, maintenance and inspections for this product
           will appear here.
         </p>
-
         <a href="#/services" class="btn btn-primary">
           Add service record
           ${icons.arrow}
@@ -202,83 +209,257 @@ const renderServiceHistory = (productId) => {
 
   return `
     <div class="product-details-service-list">
-
       ${records
         .map((record) => {
           const serviceType = getServiceTypeLabel(record.serviceType);
           const condition = getServiceConditionLabel(record.condition);
 
           return `
-          <article class="product-details-service-item">
+            <article class="product-details-service-item">
+              <div class="product-details-service-marker">
+                ${icons.wrench}
+              </div>
 
-            <div class="product-details-service-marker">
-              ${icons.wrench}
-            </div>
+              <div class="product-details-service-content">
+                <div class="product-details-service-top">
+                  <div>
+                    <span class="product-details-service-type">
+                      ${escapeHTML(serviceType)}
+                    </span>
+                    <h3>
+                      ${escapeHTML(record.serviceCenter || "Service record")}
+                    </h3>
+                  </div>
 
-            <div class="product-details-service-content">
-
-              <div class="product-details-service-top">
-
-                <div>
-                  <span class="product-details-service-type">
-                    ${escapeHTML(serviceType)}
+                  <span class="product-details-service-date">
+                    ${formatDate(record.serviceDate)}
                   </span>
-
-                  <h3>
-                    ${escapeHTML(record.serviceCenter || "Service record")}
-                  </h3>
                 </div>
 
-                <span class="product-details-service-date">
-                  ${formatDate(record.serviceDate)}
-                </span>
+                <p class="product-details-service-description">
+                  ${escapeHTML(record.description)}
+                </p>
 
+                <div class="product-details-service-meta">
+                  <span>
+                    <strong>Cost:</strong>
+                    ${formatCurrency(record.cost)}
+                  </span>
+
+                  <span>
+                    <strong>Condition:</strong>
+                    ${escapeHTML(condition)}
+                  </span>
+
+                  <span class="product-details-service-coverage ${
+                    record.warrantyCovered ? "is-covered" : "is-not-covered"
+                  }">
+                    ${
+                      record.warrantyCovered
+                        ? "Warranty covered"
+                        : "Not warranty covered"
+                    }
+                  </span>
+                </div>
+
+                <a href="#/services" class="product-details-service-link">
+                  View service records
+                  ${icons.arrow}
+                </a>
               </div>
-
-              <p class="product-details-service-description">
-                ${escapeHTML(record.description)}
-              </p>
-
-              <div class="product-details-service-meta">
-
-                <span>
-                  <strong>Cost:</strong>
-                  ${formatCurrency(record.cost)}
-                </span>
-
-                <span>
-                  <strong>Condition:</strong>
-                  ${escapeHTML(condition)}
-                </span>
-
-                <span class="product-details-service-coverage ${
-                  record.warrantyCovered ? "is-covered" : "is-not-covered"
-                }">
-                  ${
-                    record.warrantyCovered
-                      ? "Warranty covered"
-                      : "Not warranty covered"
-                  }
-                </span>
-
-              </div>
-
-              <a
-                href="#/services"
-                class="product-details-service-link"
-              >
-                View service records
-                ${icons.arrow}
-              </a>
-
-            </div>
-
-          </article>
-        `;
+            </article>
+          `;
         })
         .join("")}
-
     </div>
+  `;
+};
+
+const renderQRHistory = (history = []) => {
+  if (!history.length) {
+    return `
+      <div class="product-details-qr-history-empty">
+        <span>${icons.clock}</span>
+        <p>No QR identity history available yet.</p>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="product-details-qr-history-list">
+      ${history
+        .map((record) => {
+          const isActive = record.isActive === true;
+
+          const status = isActive ? "Active" : "Revoked";
+
+          const date = record.createdAt
+            ? formatDate(record.createdAt.slice(0, 10))
+            : "Not available";
+
+          const revokedDate = record.revokedAt
+            ? formatDate(record.revokedAt.slice(0, 10))
+            : null;
+
+          return `
+            <article class="product-details-qr-history-item">
+              <div class="product-details-qr-history-icon">
+                ${icons.qr}
+              </div>
+
+              <div class="product-details-qr-history-info">
+                <strong>
+                  ${isActive ? "Current QR identity" : "Previous QR identity"}
+                </strong>
+
+                <span>Created on ${date}</span>
+
+                ${revokedDate ? `<small>Revoked on ${revokedDate}</small>` : ""}
+
+                ${
+                  record.revocationReason
+                    ? `<small>Reason: ${escapeHTML(record.revocationReason)}</small>`
+                    : ""
+                }
+              </div>
+
+              <span class="product-details-qr-history-status ${
+                isActive ? "is-active" : "is-revoked"
+              }">
+                ${status}
+              </span>
+            </article>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
+};
+
+const renderQRIdentity = (productId) => {
+  let identity = null;
+  let history = [];
+
+  try {
+    identity = getProductIdentity(productId);
+    history = getProductIdentityHistory(productId);
+  } catch (error) {
+    console.error("Unable to load QR identity:", error);
+  }
+
+  return `
+    <section class="product-details-qr-panel" id="product-qr-panel">
+      <div class="product-details-panel-heading">
+        <div>
+          <span class="product-details-eyebrow">DIGITAL PRODUCT IDENTITY</span>
+          <h2>QR Product Identity</h2>
+          <p class="product-details-qr-subtitle">
+            Manage your product's unique QR identity and its verification history.
+          </p>
+        </div>
+
+        <span class="product-details-heading-icon">
+          ${icons.qr}
+        </span>
+      </div>
+
+      <div class="product-details-qr-content">
+        <div class="product-details-qr-visual">
+          <div id="product-qr-code">
+            ${
+              identity
+                ? "Preparing QR code..."
+                : "Generate your product identity"
+            }
+          </div>
+        </div>
+
+        <div class="product-details-qr-information">
+          <span
+            class="product-details-qr-status ${
+              identity ? "is-active" : "is-inactive"
+            }"
+            id="product-qr-status"
+          >
+            ${identity ? "Identity active" : "Identity not generated"}
+          </span>
+
+          <h3 id="product-qr-title">
+            ${
+              identity
+                ? "Your product has an active QR identity"
+                : "Create a digital identity"
+            }
+          </h3>
+
+          <p>
+            Generate a unique QR code to identify this product within
+            your ProofPath browser account.
+          </p>
+
+          <div class="product-details-qr-actions">
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="generate-product-qr"
+            >
+              ${identity ? "Regenerate QR" : "Generate QR Identity"}
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              id="download-product-qr"
+              ${identity ? "" : "disabled"}
+            >
+              ${icons.download}
+              Download PNG
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              id="copy-product-qr-link"
+              ${identity ? "" : "disabled"}
+            >
+              ${icons.copy}
+              Copy verification link
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-danger"
+              id="revoke-product-qr"
+              ${identity ? "" : "disabled"}
+            >
+              Revoke identity
+            </button>
+          </div>
+
+          <p class="product-details-qr-note">
+            Local identity lookup only. This QR code does not establish
+            manufacturer authenticity or provide cross-device verification.
+          </p>
+        </div>
+      </div>
+
+      <div class="product-details-qr-history">
+        <div class="product-details-qr-history-heading">
+          <div>
+            <span class="product-details-eyebrow">IDENTITY RECORDS</span>
+            <h3>QR Identity History</h3>
+          </div>
+
+          <span id="product-qr-history-count">
+            ${history.length} records
+          </span>
+        </div>
+
+        <div id="product-qr-history-list">
+          ${renderQRHistory(history)}
+        </div>
+      </div>
+    </section>
   `;
 };
 
@@ -331,7 +512,6 @@ const renderProductDetails = (product) => {
       </section>
 
       <div class="product-details-main-grid">
-
         <section class="product-details-image-panel">
           <div class="product-details-image" id="product-details-image">
             <span class="product-details-image-placeholder">
@@ -350,7 +530,6 @@ const renderProductDetails = (product) => {
         </section>
 
         <section class="product-details-overview">
-
           <div class="product-details-panel-heading">
             <div>
               <span class="product-details-eyebrow">OVERVIEW</span>
@@ -380,13 +559,10 @@ const renderProductDetails = (product) => {
               `
               : ""
           }
-
         </section>
-
       </div>
 
       <section class="product-details-warranty-panel">
-
         <div class="product-details-warranty-heading">
           <div class="product-details-warranty-icon">
             ${icons.shield}
@@ -404,7 +580,6 @@ const renderProductDetails = (product) => {
         </div>
 
         <div class="product-details-warranty-summary">
-
           <div>
             <span>Warranty start</span>
             <strong>${formatDate(product.warrantyStartDate)}</strong>
@@ -421,13 +596,18 @@ const renderProductDetails = (product) => {
               ${remaining === null ? "—" : status === "expired" ? "Expired" : remaining}
             </strong>
           </div>
-
         </div>
 
         <div class="product-details-progress">
           <div class="product-details-progress-heading">
             <span>Warranty period elapsed</span>
-            <strong>${product.warrantyStartDate && product.warrantyEndDate ? `${Math.round(progress)}%` : "—"}</strong>
+            <strong>
+              ${
+                product.warrantyStartDate && product.warrantyEndDate
+                  ? `${Math.round(progress)}%`
+                  : "—"
+              }
+            </strong>
           </div>
 
           <div class="product-details-progress-track">
@@ -436,13 +616,10 @@ const renderProductDetails = (product) => {
 
           <p>${getWarrantyMessage(product)}</p>
         </div>
-
       </section>
 
       <div class="product-details-bottom-grid">
-
         <section class="product-details-panel">
-
           <div class="product-details-panel-heading">
             <div>
               <span class="product-details-eyebrow">PURCHASE RECORD</span>
@@ -462,11 +639,9 @@ const renderProductDetails = (product) => {
             ${renderDetailItem("Purchase date", formatDate(product.purchaseDate))}
             ${renderDetailItem("Registered on", formatDate(product.createdAt?.slice(0, 10)))}
           </div>
-
         </section>
 
         <section class="product-details-panel">
-
           <div class="product-details-panel-heading">
             <div>
               <span class="product-details-eyebrow">DOCUMENT VAULT</span>
@@ -483,13 +658,12 @@ const renderProductDetails = (product) => {
               <p>Loading purchase documents...</p>
             </div>
           </div>
-
         </section>
-
       </div>
 
-      <section class="product-details-service-panel">
+      ${renderQRIdentity(product.id)}
 
+      <section class="product-details-service-panel">
         <div class="product-details-panel-heading">
           <div>
             <span class="product-details-eyebrow">MAINTENANCE & REPAIRS</span>
@@ -505,11 +679,9 @@ const renderProductDetails = (product) => {
         </div>
 
         ${renderServiceHistory(product.id)}
-
       </section>
 
       <section class="product-details-timeline-panel">
-
         <div class="product-details-panel-heading">
           <div>
             <span class="product-details-eyebrow">PRODUCT HISTORY</span>
@@ -521,7 +693,6 @@ const renderProductDetails = (product) => {
         </div>
 
         <div class="product-details-timeline">
-
           <div class="product-details-timeline-item is-complete">
             <span class="product-details-timeline-marker">${icons.check}</span>
             <div>
@@ -557,9 +728,7 @@ const renderProductDetails = (product) => {
               <p>${warrantyEnd}</p>
             </div>
           </div>
-
         </div>
-
       </section>
 
       <div class="product-details-footer">
@@ -570,7 +739,6 @@ const renderProductDetails = (product) => {
 
         <span>ProofPath · Every product has a story.</span>
       </div>
-
     </div>
   `;
 };
@@ -578,7 +746,6 @@ const renderProductDetails = (product) => {
 const renderInvoice = (invoice) => {
   return `
     <div class="product-details-invoice">
-
       <span class="product-details-invoice-icon">
         ${icons.file}
       </span>
@@ -596,7 +763,6 @@ const renderInvoice = (invoice) => {
       >
         ${icons.download}
       </button>
-
     </div>
 
     <div class="product-details-invoice-preview" data-invoice-preview="${escapeHTML(invoice.id)}">
@@ -604,6 +770,248 @@ const renderInvoice = (invoice) => {
       <p>Preparing document preview...</p>
     </div>
   `;
+};
+
+const initializeProductQR = (product) => {
+  const panel = document.getElementById("product-qr-panel");
+
+  if (!panel) return;
+
+  const qrContainer = panel.querySelector("#product-qr-code");
+  const generateButton = panel.querySelector("#generate-product-qr");
+  const downloadButton = panel.querySelector("#download-product-qr");
+  const copyButton = panel.querySelector("#copy-product-qr-link");
+  const revokeButton = panel.querySelector("#revoke-product-qr");
+  const statusElement = panel.querySelector("#product-qr-status");
+  const titleElement = panel.querySelector("#product-qr-title");
+  const historyContainer = panel.querySelector("#product-qr-history-list");
+  const historyCount = panel.querySelector("#product-qr-history-count");
+
+  let identity = getProductIdentity(product.id);
+
+  const getVerificationURL = () => {
+    if (!identity) return "";
+
+    return `${window.location.origin}${window.location.pathname}${window.location.search}#/verify/${encodeURIComponent(identity.token)}`;
+  };
+
+  const refreshHistory = () => {
+    const history = getProductIdentityHistory(product.id);
+
+    historyContainer.innerHTML = renderQRHistory(history);
+    historyCount.textContent = `${history.length} records`;
+  };
+
+  const setIdentityControls = (isActive) => {
+    downloadButton.disabled = !isActive;
+    copyButton.disabled = !isActive;
+    revokeButton.disabled = !isActive;
+
+    statusElement.textContent = isActive
+      ? "Identity active"
+      : "Identity not generated";
+
+    statusElement.classList.toggle("is-active", isActive);
+    statusElement.classList.toggle("is-inactive", !isActive);
+
+    titleElement.textContent = isActive
+      ? "Your product has an active QR identity"
+      : "Create a digital identity";
+
+    generateButton.textContent = isActive
+      ? "Regenerate QR"
+      : "Generate QR Identity";
+  };
+
+  const renderQR = () => {
+    if (!identity) return;
+
+    if (typeof QRCode === "undefined") {
+      qrContainer.textContent =
+        "QR library could not be loaded. Please refresh the page.";
+      return;
+    }
+
+    qrContainer.innerHTML = "";
+
+    try {
+      new QRCode(qrContainer, {
+        text: getVerificationURL(),
+        width: 220,
+        height: 220,
+        colorDark: "#1C1917",
+        colorLight: "#FBF9F5",
+        correctLevel: QRCode.CorrectLevel.H,
+      });
+
+      if (
+        typeof gsap !== "undefined" &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        gsap.fromTo(
+          qrContainer,
+          {
+            opacity: 0,
+            scale: 0.88,
+            y: 14,
+          },
+          {
+            opacity: 1,
+            scale: 1,
+            y: 0,
+            duration: 0.55,
+            ease: "power3.out",
+          },
+        );
+      }
+
+      setIdentityControls(true);
+    } catch (error) {
+      console.error("QR rendering failed:", error);
+      qrContainer.textContent = "Unable to generate QR code.";
+    }
+  };
+
+  generateButton.addEventListener("click", async () => {
+    const isRegeneration = Boolean(identity);
+
+    if (isRegeneration) {
+      const confirmed = await confirmModal({
+        title: "Regenerate QR identity?",
+        description:
+          "Your existing QR identity will be revoked and a new QR token will be generated. Previously downloaded QR codes will no longer be valid.",
+        confirmLabel: "Regenerate QR",
+        cancelLabel: "Keep current QR",
+        variant: "danger",
+      });
+
+      if (!confirmed) return;
+    }
+
+    generateButton.disabled = true;
+
+    try {
+      if (isRegeneration) {
+        identity = regenerateProductIdentity(product.id);
+      } else {
+        identity = createProductIdentity(product.id);
+      }
+
+      renderQR();
+      refreshHistory();
+    } catch (error) {
+      console.error("QR identity generation failed:", error);
+
+      qrContainer.textContent =
+        error.message || "Unable to generate QR identity.";
+    } finally {
+      generateButton.disabled = false;
+    }
+  });
+
+  downloadButton.addEventListener("click", () => {
+    if (!identity) return;
+
+    const image = qrContainer.querySelector("img");
+    const canvas = qrContainer.querySelector("canvas");
+
+    const imageURL =
+      image?.src || (canvas ? canvas.toDataURL("image/png") : null);
+
+    if (!imageURL) {
+      console.error("QR image is not available for download.");
+      return;
+    }
+
+    const link = document.createElement("a");
+
+    link.href = imageURL;
+    link.download = `proofpath-${product.id}-qr.png`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  });
+
+  copyButton.addEventListener("click", async () => {
+    if (!identity) return;
+
+    try {
+      await navigator.clipboard.writeText(getVerificationURL());
+
+      const originalText = copyButton.innerHTML;
+
+      copyButton.textContent = "Link copied!";
+
+      if (typeof gsap !== "undefined") {
+        gsap.fromTo(
+          copyButton,
+          { scale: 0.96 },
+          { scale: 1, duration: 0.25, ease: "power2.out" },
+        );
+      }
+
+      window.setTimeout(() => {
+        if (copyButton.isConnected && identity) {
+          copyButton.innerHTML = originalText;
+        }
+      }, 2000);
+    } catch (error) {
+      console.error("Unable to copy verification link:", error);
+      copyButton.textContent = "Copy failed";
+    }
+  });
+
+  revokeButton.addEventListener("click", async () => {
+    if (!identity) return;
+
+    const confirmed = await confirmModal({
+      title: "Revoke QR identity?",
+      description:
+        "The current QR identity will no longer be active. You can generate a new identity later.",
+      confirmLabel: "Revoke identity",
+      cancelLabel: "Keep identity",
+      variant: "danger",
+    });
+
+    if (!confirmed) return;
+
+    revokeButton.disabled = true;
+
+    try {
+      const revoked = revokeProductIdentity(product.id);
+
+      if (!revoked) {
+        throw new Error("Unable to revoke this QR identity.");
+      }
+
+      identity = null;
+
+      qrContainer.textContent = "QR identity revoked.";
+
+      setIdentityControls(false);
+      refreshHistory();
+    } catch (error) {
+      console.error("Unable to revoke QR identity:", error);
+      revokeButton.disabled = false;
+    }
+  });
+
+  if (identity) {
+    renderQR();
+  } else {
+    setIdentityControls(false);
+  }
+
+  refreshHistory();
+};
+
+const getProductByIdFromFile = async (fileId, ownerId) => {
+  const file = await getFile(fileId);
+
+  if (!file || file.ownerId !== ownerId) return null;
+
+  return file;
 };
 
 const initializeProductDetailsInteractions = () => {
@@ -867,6 +1275,7 @@ const initializeProductDetailsInteractions = () => {
 
         link.href = url;
         link.download = file.name || "purchase-invoice";
+
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -877,6 +1286,8 @@ const initializeProductDetailsInteractions = () => {
     { signal },
   );
 
+  initializeProductQR(product);
+
   loadProductImage();
   loadInvoices();
 
@@ -884,14 +1295,6 @@ const initializeProductDetailsInteractions = () => {
     controller.abort();
     cleanupURLs();
   };
-};
-
-const getProductByIdFromFile = async (fileId, ownerId) => {
-  const file = await getFile(fileId);
-
-  if (!file || file.ownerId !== ownerId) return null;
-
-  return file;
 };
 
 export function renderProductDetailsPage() {
