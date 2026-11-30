@@ -10,6 +10,7 @@ import {
 } from "../utils/validators.js";
 
 const EXPIRING_SOON_DAYS = 30;
+const QR_IDENTITIES_KEY = "qr-identities";
 
 const PRODUCT_CATEGORIES = Object.freeze([
   "Electronics",
@@ -119,6 +120,54 @@ const saveProducts = (products) => {
   }
 
   return products;
+};
+
+const getStoredQRIdentities = () => {
+  const identities = getItem(QR_IDENTITIES_KEY, []);
+
+  if (!Array.isArray(identities)) {
+    throw new Error(
+      "Stored QR identities are invalid. Product deletion cancelled.",
+    );
+  }
+
+  return identities;
+};
+
+const revokeProductQRIdentities = (productId, userId) => {
+  const identities = getStoredQRIdentities();
+  const now = new Date().toISOString();
+
+  let hasChanges = false;
+
+  const updatedIdentities = identities.map((identity) => {
+    if (
+      identity.productId !== productId ||
+      identity.ownerId !== userId ||
+      !identity.isActive
+    ) {
+      return identity;
+    }
+
+    hasChanges = true;
+
+    return {
+      ...identity,
+      isActive: false,
+      updatedAt: now,
+      revokedAt: now,
+      revocationReason: "product-deleted",
+    };
+  });
+
+  if (hasChanges && !setItem(QR_IDENTITIES_KEY, updatedIdentities)) {
+    throw new Error("Unable to revoke associated QR identities.");
+  }
+
+  return {
+    previousIdentities: identities,
+    hasChanges,
+  };
 };
 
 const getUserProducts = (userId) => {
@@ -415,9 +464,26 @@ export const deleteProduct = (productId) => {
     return false;
   }
 
-  products.splice(productIndex, 1);
+  const updatedProducts = products.filter(
+    (product) => !(product.id === productId && product.userId === user.id),
+  );
 
-  saveProducts(products);
+  const qrCleanup = revokeProductQRIdentities(productId, user.id);
+
+  try {
+    saveProducts(updatedProducts);
+  } catch (error) {
+    if (
+      qrCleanup.hasChanges &&
+      !setItem(QR_IDENTITIES_KEY, qrCleanup.previousIdentities)
+    ) {
+      throw new Error(
+        "Product deletion failed and QR identity rollback also failed. Please review local data.",
+      );
+    }
+
+    throw error;
+  }
 
   return true;
 };
