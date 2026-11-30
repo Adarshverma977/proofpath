@@ -50,6 +50,11 @@ import {
 } from "./pages/services.js";
 
 import {
+  renderVerificationPage,
+  initializeVerificationPage,
+} from "./pages/verify.js";
+
+import {
   renderVerifyEmailPage,
   initializeVerifyEmailPage,
 } from "./pages/verifyEmail.js";
@@ -99,6 +104,13 @@ const routes = {
     initialize: initializeVerifyEmailPage,
     access: "public",
     styles: ["./css/pages/verify-email.css"],
+  },
+
+  "/verify/:token": {
+    render: renderVerificationPage,
+    initialize: initializeVerificationPage,
+    access: "public",
+    styles: ["./css/pages/verification.css"],
   },
 
   "/dashboard": {
@@ -181,9 +193,16 @@ const getCurrentRoute = () => {
   return path.replace(/\/+$/, "") || "/";
 };
 
+
 const resolveRoute = (currentRoute) => {
   if (routes[currentRoute]) {
     return routes[currentRoute];
+  }
+
+  const verificationMatch = currentRoute.match(/^\/verify\/([^/]+)$/);
+
+  if (verificationMatch) {
+    return routes["/verify/:token"];
   }
 
   const editProductMatch = currentRoute.match(/^\/products\/([^/]+)\/edit$/);
@@ -200,6 +219,7 @@ const resolveRoute = (currentRoute) => {
 
   return null;
 };
+
 
 const loadStylesheet = (href) => {
   const existingStylesheet = document.querySelector(
