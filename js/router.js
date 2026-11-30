@@ -45,6 +45,11 @@ import {
 import { renderClaimsPage, initializeClaimsPage } from "./pages/claims.js";
 
 import {
+  renderServicesPage,
+  initializeServicesPage,
+} from "./pages/services.js";
+
+import {
   renderVerifyEmailPage,
   initializeVerifyEmailPage,
 } from "./pages/verifyEmail.js";
@@ -150,6 +155,13 @@ const routes = {
     initialize: initializeClaimsPage,
     access: "protected",
     styles: ["./css/pages/claims.css"],
+  },
+
+  "/services": {
+    render: renderServicesPage,
+    initialize: initializeServicesPage,
+    access: "protected",
+    styles: ["./css/pages/services.css"],
   },
 };
 
