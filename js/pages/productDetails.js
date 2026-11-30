@@ -8,10 +8,17 @@ import {
   deleteProduct,
 } from "../modules/products.js";
 
+import {
+  getProductServiceHistory,
+  getServiceTypeLabel,
+  getServiceConditionLabel,
+} from "../modules/services.js";
+
 import { getCurrentUser } from "../auth/sessionService.js";
 
 import {
   getFiles,
+  getFile,
   createFileURL,
   revokeFileURL,
   deleteFile,
@@ -32,6 +39,7 @@ const icons = {
   clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
   check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/></svg>`,
   back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5m7 7-7-7 7-7"/></svg>`,
+  wrench: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18a2.1 2.1 0 0 0 3 3l5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3 3.7-3.7Z"/></svg>`,
 };
 
 const STATUS_LABELS = {
@@ -165,6 +173,111 @@ const renderDetailItem = (label, value, mono = false) => {
     <div class="product-details-info-item">
       <span>${label}</span>
       <strong class="${mono ? "is-mono" : ""}">${value || "Not available"}</strong>
+    </div>
+  `;
+};
+
+const renderServiceHistory = (productId) => {
+  const records = getProductServiceHistory(productId);
+
+  if (!records.length) {
+    return `
+      <div class="product-details-service-empty">
+        <span>${icons.wrench}</span>
+
+        <h3>No service history yet</h3>
+
+        <p>
+          Repairs, maintenance and inspections for this product
+          will appear here.
+        </p>
+
+        <a href="#/services" class="btn btn-primary">
+          Add service record
+          ${icons.arrow}
+        </a>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="product-details-service-list">
+
+      ${records
+        .map((record) => {
+          const serviceType = getServiceTypeLabel(record.serviceType);
+          const condition = getServiceConditionLabel(record.condition);
+
+          return `
+          <article class="product-details-service-item">
+
+            <div class="product-details-service-marker">
+              ${icons.wrench}
+            </div>
+
+            <div class="product-details-service-content">
+
+              <div class="product-details-service-top">
+
+                <div>
+                  <span class="product-details-service-type">
+                    ${escapeHTML(serviceType)}
+                  </span>
+
+                  <h3>
+                    ${escapeHTML(record.serviceCenter || "Service record")}
+                  </h3>
+                </div>
+
+                <span class="product-details-service-date">
+                  ${formatDate(record.serviceDate)}
+                </span>
+
+              </div>
+
+              <p class="product-details-service-description">
+                ${escapeHTML(record.description)}
+              </p>
+
+              <div class="product-details-service-meta">
+
+                <span>
+                  <strong>Cost:</strong>
+                  ${formatCurrency(record.cost)}
+                </span>
+
+                <span>
+                  <strong>Condition:</strong>
+                  ${escapeHTML(condition)}
+                </span>
+
+                <span class="product-details-service-coverage ${
+                  record.warrantyCovered ? "is-covered" : "is-not-covered"
+                }">
+                  ${
+                    record.warrantyCovered
+                      ? "Warranty covered"
+                      : "Not warranty covered"
+                  }
+                </span>
+
+              </div>
+
+              <a
+                href="#/services"
+                class="product-details-service-link"
+              >
+                View service records
+                ${icons.arrow}
+              </a>
+
+            </div>
+
+          </article>
+        `;
+        })
+        .join("")}
+
     </div>
   `;
 };
@@ -375,6 +488,26 @@ const renderProductDetails = (product) => {
 
       </div>
 
+      <section class="product-details-service-panel">
+
+        <div class="product-details-panel-heading">
+          <div>
+            <span class="product-details-eyebrow">MAINTENANCE & REPAIRS</span>
+            <h2>Service & Repair History</h2>
+            <p class="product-details-service-subtitle">
+              A record of repairs, maintenance and inspections for this product.
+            </p>
+          </div>
+
+          <span class="product-details-heading-icon">
+            ${icons.wrench}
+          </span>
+        </div>
+
+        ${renderServiceHistory(product.id)}
+
+      </section>
+
       <section class="product-details-timeline-panel">
 
         <div class="product-details-panel-heading">
@@ -544,11 +677,11 @@ const initializeProductDetailsInteractions = () => {
           image.remove();
 
           imageContainer.innerHTML = `
-          <span class="product-details-image-placeholder">
-            ${icons.image}
-            <small>Image unavailable</small>
-          </span>
-        `;
+            <span class="product-details-image-placeholder">
+              ${icons.image}
+              <small>Image unavailable</small>
+            </span>
+          `;
         },
         { once: true },
       );
@@ -564,6 +697,10 @@ const initializeProductDetailsInteractions = () => {
     const user = getCurrentUser();
 
     try {
+      if (!user?.id) {
+        throw new Error("Authenticated user not found.");
+      }
+
       const files = await getFiles({
         ownerId: user.id,
         category: "invoice",
@@ -611,7 +748,7 @@ const initializeProductDetailsInteractions = () => {
 
               preview.innerHTML = "";
               preview.appendChild(iframe);
-            } else if (invoice.type.startsWith("image/")) {
+            } else if (invoice.type?.startsWith("image/")) {
               const image = document.createElement("img");
 
               image.src = url;
@@ -637,8 +774,6 @@ const initializeProductDetailsInteractions = () => {
       `;
     }
   };
-
-  imageContainer.addEventListener("click", () => {}, { signal });
 
   editButton.addEventListener(
     "click",
@@ -715,15 +850,23 @@ const initializeProductDetailsInteractions = () => {
       if (!invoice) return;
 
       try {
+        const file = await getFile(fileId);
+
+        if (
+          !file ||
+          file.ownerId !== getCurrentUser()?.id ||
+          file.category !== "invoice" ||
+          file.productId !== product.id
+        ) {
+          throw new Error("Invoice is unavailable or access is denied.");
+        }
+
         const url = await createFileURL(fileId);
 
         const link = document.createElement("a");
 
         link.href = url;
-
-        const file = await getFileMetadata(fileId);
-
-        link.download = file?.name || "purchase-invoice";
+        link.download = file.name || "purchase-invoice";
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -744,18 +887,11 @@ const initializeProductDetailsInteractions = () => {
 };
 
 const getProductByIdFromFile = async (fileId, ownerId) => {
-  const { getFile } = await import("../storage/indexedDB.js");
-
   const file = await getFile(fileId);
 
   if (!file || file.ownerId !== ownerId) return null;
 
   return file;
-};
-
-const getFileMetadata = async (fileId) => {
-  const { getFile } = await import("../storage/indexedDB.js");
-  return getFile(fileId);
 };
 
 export function renderProductDetailsPage() {
