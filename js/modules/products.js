@@ -448,6 +448,87 @@ export const updateProduct = (productId, updates) => {
   return updatedProduct;
 };
 
+export const prepareProductOwnershipTransfer = ({
+  transferId,
+  productId,
+  fromUserId,
+  toUserId,
+} = {}) => {
+  const user = getAuthenticatedUser();
+
+  if (
+    !isRequired(transferId) ||
+    !isRequired(productId) ||
+    !isRequired(fromUserId) ||
+    !isRequired(toUserId)
+  ) {
+    throw new TypeError("Valid transfer, product and owner IDs are required.");
+  }
+
+  if (fromUserId === toUserId) {
+    throw new Error(
+      "Product ownership cannot be transferred to the same user.",
+    );
+  }
+
+  if (user.id !== toUserId) {
+    throw new Error(
+      "Only the intended recipient can complete this ownership transfer.",
+    );
+  }
+
+  const transfers = getItem(STORAGE_KEYS.OWNERSHIP_TRANSFERS, []);
+
+  if (!Array.isArray(transfers)) {
+    throw new Error("Stored ownership transfer records are invalid.");
+  }
+
+  const transfer = transfers.find((item) => item.id === transferId);
+
+  if (
+    !transfer ||
+    transfer.productId !== productId ||
+    transfer.fromUserId !== fromUserId ||
+    transfer.toUserId !== toUserId ||
+    transfer.status !== "pending-acceptance"
+  ) {
+    throw new Error("No valid approved ownership transfer was found.");
+  }
+
+  if (
+    !transfer.expiresAt ||
+    new Date(transfer.expiresAt).getTime() <= Date.now()
+  ) {
+    throw new Error("This ownership transfer has expired.");
+  }
+
+  const previousProducts = getStoredProducts();
+
+  const productIndex = previousProducts.findIndex(
+    (product) => product.id === productId && product.userId === fromUserId,
+  );
+
+  if (productIndex === -1) {
+    throw new Error("Product is no longer owned by the original owner.");
+  }
+
+  const now = new Date().toISOString();
+  const updatedProducts = [...previousProducts];
+
+  updatedProducts[productIndex] = {
+    ...updatedProducts[productIndex],
+    userId: toUserId,
+    ownershipTransferredAt: now,
+    updatedAt: now,
+  };
+
+  return {
+    previousProducts,
+    updatedProducts,
+    transferredProduct: updatedProducts[productIndex],
+  };
+};
+
 export const deleteProduct = (productId) => {
   if (!isRequired(productId)) {
     throw new TypeError("A valid product ID is required.");

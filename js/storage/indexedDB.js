@@ -7,8 +7,8 @@ let databasePromise = null;
 const objectURLs = new Map();
 
 const generateId = () => {
-  if (typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
+  if (globalThis.crypto?.randomUUID) {
+    return globalThis.crypto.randomUUID();
   }
 
   return `file_${Date.now()}_${Math.random().toString(36).slice(2)}`;
@@ -17,8 +17,10 @@ const generateId = () => {
 const requestToPromise = (request) => {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () =>
+
+    request.onerror = () => {
       reject(request.error || new Error("IndexedDB request failed."));
+    };
   });
 };
 
@@ -48,6 +50,14 @@ const emitFileEvent = (operation, fileId, record = null) => {
       },
     }),
   );
+};
+
+const getFileMetadata = (record) => {
+  if (!record) return null;
+
+  const { blob, ...metadata } = record;
+
+  return metadata;
 };
 
 export const openDatabase = () => {
@@ -163,25 +173,9 @@ export const saveFile = async ({
   try {
     await Promise.all([requestToPromise(request), completion]);
 
-    emitFileEvent("save", id, {
-      id,
-      name: record.name,
-      type: record.type,
-      size: record.size,
-      category: record.category,
-      ownerId: record.ownerId,
-      createdAt: record.createdAt,
-    });
+    emitFileEvent("save", id, getFileMetadata(record));
 
-    return {
-      id,
-      name: record.name,
-      type: record.type,
-      size: record.size,
-      category: record.category,
-      ownerId: record.ownerId,
-      createdAt: record.createdAt,
-    };
+    return getFileMetadata(record);
   } catch (error) {
     if (error.name === "QuotaExceededError") {
       throw new Error(
@@ -240,7 +234,129 @@ export const getFiles = async ({ ownerId, category } = {}) => {
       return matchesOwner && matchesCategory;
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .map(({ blob, ...metadata }) => metadata);
+    .map(getFileMetadata);
+};
+
+export const updateFilesOwnershipByProduct = async ({
+  productId,
+  fromOwnerId,
+  toOwnerId,
+} = {}) => {
+  if (
+    typeof productId !== "string" ||
+    !productId.trim() ||
+    typeof fromOwnerId !== "string" ||
+    !fromOwnerId.trim() ||
+    typeof toOwnerId !== "string" ||
+    !toOwnerId.trim()
+  ) {
+    throw new TypeError("Valid product and owner IDs are required.");
+  }
+
+  if (fromOwnerId === toOwnerId) {
+    throw new Error("File ownership cannot be transferred to the same owner.");
+  }
+
+  const db = await openDatabase();
+
+  const transaction = db.transaction(STORE_NAME, "readwrite");
+  const completion = transactionToPromise(transaction);
+
+  const store = transaction.objectStore(STORE_NAME);
+
+  const previousRecords = [];
+
+  try {
+    const records = await requestToPromise(store.getAll());
+
+    const matchingRecords = records.filter((record) => {
+      return record.productId === productId && record.ownerId === fromOwnerId;
+    });
+
+    for (const record of matchingRecords) {
+      previousRecords.push(record);
+
+      const updatedRecord = {
+        ...record,
+        ownerId: toOwnerId,
+        updatedAt: new Date().toISOString(),
+      };
+
+      await requestToPromise(store.put(updatedRecord));
+    }
+
+    await completion;
+
+    matchingRecords.forEach((record) => {
+      emitFileEvent("ownership-transfer", record.id, {
+        ...getFileMetadata(record),
+        ownerId: toOwnerId,
+      });
+    });
+
+    return {
+      productId,
+      fromOwnerId,
+      toOwnerId,
+      updatedCount: previousRecords.length,
+      previousRecords,
+    };
+  } catch (error) {
+    try {
+      transaction.abort();
+    } catch {
+      // The transaction may already have completed or aborted.
+    }
+
+    throw error;
+  }
+};
+
+/**
+ * Restores IndexedDB file records to their previous state.
+ * Used as a rollback operation during ownership transfer.
+ */
+export const restoreFiles = async (records) => {
+  if (!Array.isArray(records)) {
+    throw new TypeError("File records must be provided as an array.");
+  }
+
+  if (records.length === 0) {
+    return true;
+  }
+
+  const db = await openDatabase();
+
+  const transaction = db.transaction(STORE_NAME, "readwrite");
+  const completion = transactionToPromise(transaction);
+
+  const store = transaction.objectStore(STORE_NAME);
+
+  try {
+    for (const record of records) {
+      if (!record?.id) {
+        throw new Error("A file record is missing its ID.");
+      }
+
+      await requestToPromise(store.put(record));
+    }
+
+    await completion;
+
+    records.forEach((record) => {
+      emitFileEvent("ownership-rollback", record.id, getFileMetadata(record));
+    });
+
+    return true;
+  } catch (error) {
+    try {
+      transaction.abort();
+    } catch {
+      // The transaction may already have completed or aborted.
+    }
+
+    throw error;
+  }
 };
 
 export const deleteFile = async (fileId) => {
@@ -323,6 +439,7 @@ export const getStorageEstimate = async () => {
     };
   } catch (error) {
     console.error("Unable to estimate browser storage:", error);
+
     return null;
   }
 };
