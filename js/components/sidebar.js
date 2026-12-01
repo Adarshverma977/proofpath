@@ -33,6 +33,15 @@ const icons = {
       <path d="M15 3v5h5M8 13h8M8 17h8"/>
     </svg>
   `,
+  ownership: `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <path d="M16 3h5v5"/>
+      <path d="M21 3l-7 7"/>
+      <path d="M8 21H3v-5"/>
+      <path d="m3 21 7-7"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  `,
   insights: `
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
       <path d="M3 3v18h18"/>
@@ -82,6 +91,7 @@ const navigationGroups = [
     label: "MANAGEMENT",
     items: [
       { label: "Documents Vault", path: "/documents", icon: "documents" },
+      { label: "Ownership Transfer", path: "/ownership", icon: "ownership" },
       { label: "Insights", path: "/insights", icon: "insights" },
       { label: "Notifications", path: "/notifications", icon: "notifications" },
     ],
