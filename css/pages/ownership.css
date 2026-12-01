@@ -1,0 +1,1069 @@
+
+.ownership-page {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  padding: 32px 36px 48px;
+  color: var(--text, #1c1917);
+}
+
+.ownership-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.ownership-eyebrow {
+  display: inline-block;
+  margin-bottom: 9px;
+  color: var(--muted, #78716c);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.ownership-heading-content h1 {
+  margin: 0;
+  font-family: var(--font-heading, "Manrope", sans-serif);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+
+.ownership-heading-content > p {
+  margin: 9px 0 0;
+  color: var(--muted, #78716c);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.ownership-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.ownership-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.ownership-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ownership-button:focus-visible,
+.ownership-tab:focus-visible,
+.ownership-modal-close:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary, #0f5c5c) 35%, transparent);
+  outline-offset: 3px;
+}
+
+.ownership-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ownership-button-primary {
+  color: #fff;
+  background: var(--primary, #0f5c5c);
+}
+
+.ownership-button-primary:hover:not(:disabled) {
+  background: var(--primary-hover, #0b4a4a);
+}
+
+.ownership-button-ghost {
+  color: var(--text, #1c1917);
+  background: transparent;
+  border-color: var(--border, #e4ddd0);
+}
+
+.ownership-button-ghost:hover:not(:disabled) {
+  background: var(--surface-2, #efe9df);
+}
+
+.ownership-button-danger {
+  color: var(--danger, #b91c1c);
+  background: var(--danger-bg, #fee2e2);
+  border-color: transparent;
+}
+
+.ownership-button-danger:hover:not(:disabled) {
+  background: var(--danger-bg-hover, #fecaca);
+}
+
+.ownership-create-button {
+  min-height: 44px;
+  padding: 0 19px;
+  white-space: nowrap;
+}
+
+.ownership-create-button > span {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.ownership-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 34px;
+}
+
+.ownership-stat-card {
+  min-width: 0;
+  padding: 19px 18px;
+  background: var(--surface, #fbf9f5);
+  border: 1px solid var(--border, #e4ddd0);
+  border-radius: 12px;
+  transition:
+    transform 200ms ease,
+    border-color 200ms ease;
+}
+
+.ownership-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary, #0f5c5c) 35%, var(--border, #e4ddd0));
+}
+
+.ownership-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ownership-stat-label {
+  color: var(--muted, #78716c);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ownership-stat-icon {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--primary, #0f5c5c);
+  background: var(--surface-2, #efe9df);
+  font-size: 17px;
+}
+
+.ownership-stat-value {
+  display: block;
+  margin-top: 15px;
+  font-family: var(--font-heading, "Manrope", sans-serif);
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ownership-stat-description {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted, #78716c);
+  font-size: 11px;
+}
+
+.ownership-stat-card.is-pending .ownership-stat-icon {
+  color: var(--warning, #b45309);
+  background: var(--warning-bg, #fef3c7);
+}
+
+.ownership-stat-card.is-completed .ownership-stat-icon {
+  color: var(--success, #15803d);
+  background: var(--success-bg, #dcfce7);
+}
+
+.ownership-content-section {
+  padding: 25px;
+  background: var(--surface, #fbf9f5);
+  border: 1px solid var(--border, #e4ddd0);
+  border-radius: 14px;
+}
+
+.ownership-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.ownership-section-heading h2 {
+  margin: 0;
+  font-family: var(--font-heading, "Manrope", sans-serif);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.ownership-section-heading p {
+  margin: 6px 0 0;
+  color: var(--muted, #78716c);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ownership-tabs {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border, #e4ddd0);
+}
+
+.ownership-tab {
+  position: relative;
+  flex-shrink: 0;
+  padding: 12px 1px 13px;
+  border: 0;
+  color: var(--muted, #78716c);
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ownership-tab::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: transparent;
+  content: "";
+  transition: background 180ms ease;
+}
+
+.ownership-tab:hover,
+.ownership-tab.is-active {
+  color: var(--primary, #0f5c5c);
+}
+
+.ownership-tab.is-active::after {
+  background: var(--primary, #0f5c5c);
+}
+
+.ownership-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.ownership-search {
+  display: flex;
+  min-width: 0;
+  width: min(100%, 420px);
+  height: 42px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 1px solid var(--border, #e4ddd0);
+  border-radius: 8px;
+  background: var(--bg, #f5f1ea);
+}
+
+.ownership-search > span {
+  color: var(--muted, #78716c);
+  font-size: 21px;
+}
+
+.ownership-search input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  color: var(--text, #1c1917);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+}
+
+.ownership-search input::placeholder {
+  color: var(--muted, #78716c);
+}
+
+.ownership-toolbar > select,
+.ownership-form select,
+.ownership-form input,
+.ownership-form textarea {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border, #e4ddd0);
+  border-radius: 8px;
+  outline: none;
+  color: var(--text, #1c1917);
+  background: var(--surface, #fbf9f5);
+  font: inherit;
+  font-size: 13px;
+}
+
+.ownership-toolbar > select {
+  min-width: 160px;
+}
+
+.ownership-toolbar select:focus,
+.ownership-form select:focus,
+.ownership-form input:focus,
+.ownership-form textarea:focus {
+  border-color: var(--primary, #0f5c5c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, #0f5c5c) 14%, transparent);
+}
+
+.ownership-transfer-list {
+  display: grid;
+  gap: 12px;
+}
+
+.ownership-transfer-card {
+  padding: 18px;
+  border: 1px solid var(--border, #e4ddd0);
+  border-radius: 11px;
+  background: var(--surface, #fbf9f5);
+  transition:
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.ownership-transfer-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--primary, #0f5c5c) 35%, var(--border, #e4ddd0));
+}
+
+.ownership-transfer-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.ownership-product-symbol {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--border, #e4ddd0);
+  border-radius: 11px;
+  color: var(--primary, #0f5c5c);
+  background: var(--surface-2, #efe9df);
+  font-family: var(--font-heading, "Manrope", sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ownership-transfer-information {
+  min-width: 0;
+  flex: 1;
+}
+
+.ownership-transfer-product-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.ownership-transfer-product-heading h3 {
+  margin: 0;
+  font-family: var(--font-heading, "Manrope", sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ownership-product-meta {
+  margin: 5px 0 12px;
+  color: var(--muted, #78716c);
+  font-size: 12px;
+}
+
+.ownership-status {
+  display: inline-flex;
+  min-height: 23px;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ownership-status-pending {
+  color: var(--warning, #b45309);
+  background: var(--warning-bg, #fef3c7);
+}
+
+.ownership-status-awaiting {
+  color: var(--claim, #1d4ed8);
+  background: var(--claim-bg, #dbeafe);
+}
+
+.ownership-status-completed {
+  color: var(--success, #15803d);
+  background: var(--success-bg, #dcfce7);
+}
+
+.ownership-status-rejected,
+.ownership-status-expired {
+  color: var(--danger, #b91c1c);
+  background: var(--danger-bg, #fee2e2);
+}
+
+.ownership-status-cancelled,
+.ownership-status-unknown {
+  color: var(--muted, #78716c);
+  background: var(--surface-2, #efe9df);
+}
+
+.ownership-transfer-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 9px;
+  font-size: 12px;
+}
+
+.ownership-direction-label {
+  color: var(--muted, #78716c);
+}
+
+.ownership-transfer-person strong {
+  font-weight: 600;
+}
+
+.ownership-transfer-person > span:last-child {
+  color: var(--muted, #78716c);
+  overflow-wrap: anywhere;
+}
+
+.ownership-transfer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border, #e4ddd0);
+}
+
+.ownership-transfer-date {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted, #78716c);
+  font-size: 11px;
+}
+
+.ownership-expiry {
+  color: var(--warning, #b45309);
+  font-weight: 600;
+}
+
+.ownership-transfer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.ownership-transfer-actions .ownership-button {
+  min-height: 34px;
+  padding: 0 11px;
+  font-size: 11px;
+}
+
+.ownership-empty-state {
+  display: flex;
+  min-height: 260px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 20px;
+  text-align: center;
+}
+
+.ownership-empty-icon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border: 1px solid var(--border, #e4ddd0);
+  border-radius: 16px;
+  color: var(--primary, #0f5c5c);
+  background: var(--surface-2, #efe9df);
+  font-size: 25px;
+}
+
+.ownership-empty-state h3 {
+  margin: 16px 0 0;
+  font-family: var(--font-heading, "Manrope", sans-serif);
+  font-size: 17px;
+}
+
+.ownership-empty-state p {
+  max-width: 340px;
+  margin: 7px 0 18px;
+  color: var(--muted, #78716c);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ownership-local-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 13px 15px;
+  border: 1px solid var(--border, #e4ddd0);
+  border-radius: 9px;
+  color: var(--muted, #78716c);
+  background: var(--surface-2, #efe9df);
+}
+
+.ownership-local-notice > span {
+  color: var(--primary, #0f5c5c);
+  font-size: 16px;
+}
+
+.ownership-local-notice p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.ownership-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 20px;
+  background: rgb(20 18 16 / 55%);
+  backdrop-filter: blur(3px);
+}
+
+.ownership-modal-backdrop[hidden] {
+  display: none;
+}
+
+.ownership-modal {
+  width: min(100%, 510px);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  padding: 25px;
+  border: 1px solid var(--border, #e4ddd0);
+  border-radius: 16px;
+  color: var(--text, #1c1917);
+  background: var(--surface, #fbf9f5);
+  box-shadow: 0 18px 60px rgb(0 0 0 / 18%);
+}
+
+.ownership-details-modal {
+  width: min(100%, 590px);
+}
+
+.ownership-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 23px;
+}
+
+.ownership-modal-header .ownership-eyebrow {
+  margin-bottom: 7px;
+}
+
+.ownership-modal-header h2 {
+  margin: 0;
+  font-family: var(--font-heading, "Manrope", sans-serif);
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+
+.ownership-modal-header p {
+  margin: 7px 0 0;
+  color: var(--muted, #78716c);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ownership-modal-close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--border, #e4ddd0);
+  border-radius: 8px;
+  color: var(--text, #1c1917);
+  background: transparent;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.ownership-modal-close:hover {
+  background: var(--surface-2, #efe9df);
+}
+
+.ownership-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ownership-form label {
+  margin-top: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ownership-form label span {
+  color: var(--muted, #78716c);
+  font-weight: 400;
+}
+
+.ownership-form select,
+.ownership-form input {
+  width: 100%;
+}
+
+.ownership-form textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 11px 12px;
+  resize: vertical;
+}
+
+.ownership-form select:disabled {
+  opacity: 0.6;
+}
+
+.ownership-form-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--border, #e4ddd0);
+  border-radius: 8px;
+  background: var(--surface-2, #efe9df);
+}
+
+.ownership-form-note > span {
+  color: var(--primary, #0f5c5c);
+}
+
+.ownership-form-note p {
+  margin: 0;
+  color: var(--muted, #78716c);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.ownership-form-error {
+  margin: 5px 0 0;
+  padding: 10px 12px;
+  border-radius: 7px;
+  color: var(--danger, #b91c1c);
+  background: var(--danger-bg, #fee2e2);
+  font-size: 12px;
+}
+
+.ownership-form-error[hidden] {
+  display: none;
+}
+
+.ownership-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.ownership-detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+.ownership-detail-product {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.ownership-detail-product h3 {
+  margin: 0;
+  font-family: var(--font-heading, "Manrope", sans-serif);
+  font-size: 15px;
+}
+
+.ownership-detail-product p {
+  margin: 5px 0 0;
+  color: var(--muted, #78716c);
+  font-size: 12px;
+}
+
+.ownership-detail-status {
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--border, #e4ddd0);
+}
+
+.ownership-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 15px;
+}
+
+.ownership-detail-grid > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ownership-detail-grid > div > span,
+.ownership-detail-message > span {
+  color: var(--muted, #78716c);
+  font-size: 11px;
+}
+
+.ownership-detail-grid strong {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ownership-detail-grid strong small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted, #78716c);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.ownership-detail-message {
+  padding: 13px;
+  border: 1px solid var(--border, #e4ddd0);
+  border-radius: 8px;
+  background: var(--surface-2, #efe9df);
+}
+
+.ownership-detail-message p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ownership-detail-timeline {
+  padding-top: 5px;
+}
+
+.ownership-detail-timeline h3 {
+  margin: 0 0 15px;
+  font-family: var(--font-heading, "Manrope", sans-serif);
+  font-size: 14px;
+}
+
+.ownership-timeline-item {
+  position: relative;
+  display: flex;
+  gap: 11px;
+  padding-bottom: 15px;
+}
+
+.ownership-timeline-item:not(:last-child)::before {
+  position: absolute;
+  top: 12px;
+  bottom: 0;
+  left: 5px;
+  width: 1px;
+  background: var(--border, #e4ddd0);
+  content: "";
+}
+
+.ownership-timeline-dot {
+  z-index: 1;
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  margin-top: 3px;
+  border: 2px solid var(--primary, #0f5c5c);
+  border-radius: 50%;
+  background: var(--surface, #fbf9f5);
+}
+
+.ownership-timeline-item strong,
+.ownership-timeline-item small {
+  display: block;
+}
+
+.ownership-timeline-item strong {
+  font-size: 11px;
+}
+
+.ownership-timeline-item small {
+  margin-top: 3px;
+  color: var(--muted, #78716c);
+  font-size: 10px;
+}
+
+.ownership-toast {
+  position: fixed;
+  z-index: 1100;
+  right: 25px;
+  bottom: 25px;
+  max-width: min(380px, calc(100vw - 32px));
+  padding: 13px 17px;
+  border: 1px solid var(--border, #e4ddd0);
+  border-radius: 9px;
+  color: var(--text, #1c1917);
+  background: var(--surface, #fbf9f5);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 12%);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ownership-toast[hidden] {
+  display: none;
+}
+
+.ownership-toast.is-success {
+  border-left: 3px solid var(--success, #15803d);
+}
+
+.ownership-toast.is-error {
+  border-left: 3px solid var(--danger, #b91c1c);
+}
+
+body.ownership-modal-open {
+  overflow: hidden;
+}
+
+@media (max-width: 1100px) {
+  .ownership-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .ownership-page {
+    padding: 25px 20px 38px;
+  }
+
+  .ownership-page-header {
+    align-items: flex-start;
+  }
+
+  .ownership-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ownership-stat-card {
+    padding: 15px;
+  }
+
+  .ownership-content-section {
+    padding: 18px;
+  }
+
+  .ownership-transfer-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ownership-transfer-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .ownership-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ownership-search {
+    width: 100%;
+  }
+
+  .ownership-toolbar > select {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .ownership-page {
+    padding: 21px 14px 32px;
+  }
+
+  .ownership-page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 17px;
+  }
+
+  .ownership-create-button {
+    width: 100%;
+  }
+
+  .ownership-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ownership-stat-value {
+    font-size: 25px;
+  }
+
+  .ownership-section-heading h2 {
+    font-size: 17px;
+  }
+
+  .ownership-content-section {
+    padding: 15px 12px;
+  }
+
+  .ownership-tabs {
+    gap: 17px;
+  }
+
+  .ownership-tab {
+    font-size: 12px;
+  }
+
+  .ownership-transfer-card {
+    padding: 14px;
+  }
+
+  .ownership-transfer-main {
+    gap: 10px;
+  }
+
+  .ownership-product-symbol {
+    width: 41px;
+    height: 41px;
+  }
+
+  .ownership-transfer-product-heading h3 {
+    font-size: 13px;
+  }
+
+  .ownership-transfer-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ownership-transfer-actions .ownership-button {
+    width: 100%;
+  }
+
+  .ownership-modal-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .ownership-modal {
+    width: 100%;
+    max-height: 92vh;
+    padding: 21px 17px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .ownership-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .ownership-toast {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ownership-page *,
+  .ownership-page *::before,
+  .ownership-page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.ownership-tabs {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.ownership-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.ownership-toolbar {
+  align-items: center;
+}
+
+.ownership-search {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.ownership-toolbar > select {
+  flex: 0 0 190px;
+  width: 190px;
+  min-width: 190px;
+}
+
+.ownership-empty-state {
+  min-height: 220px;
+  padding: 28px 20px;
+}
+
+@media (max-width: 768px) {
+  .ownership-toolbar > select {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+}
+.ownership-content {
+  width: 100%;
+  min-width: 0;
+}
+
+.ownership-page {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+}
