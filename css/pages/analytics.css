@@ -1,22 +1,26 @@
 
 .analytics-content {
-  --analytics-bg: var(--color-background, #f5f1ea);
-  --analytics-surface: var(--color-surface, #fbf9f5);
-  --analytics-surface-secondary: var(--color-surface-secondary, #efe9df);
-  --analytics-border: var(--color-border, #e4ddd0);
-  --analytics-text: var(--color-text, #1c1917);
-  --analytics-muted: var(--color-text-muted, #78716c);
-  --analytics-primary: var(--color-primary, #0f5c5c);
-  --analytics-primary-hover: var(--color-primary-hover, #0b4a4a);
-  --analytics-danger: #dc5a52;
-  --analytics-warning: #d97706;
-  --analytics-success: #0d9488;
+  --analytics-bg: var(--bg);
+  --analytics-surface: var(--surface);
+  --analytics-surface-secondary: var(--surface-2);
+  --analytics-border: var(--border);
+  --analytics-text: var(--text);
+  --analytics-muted: var(--text-muted);
+  --analytics-primary: var(--primary);
+  --analytics-primary-hover: var(--primary-hover);
+
+  --analytics-danger: var(--danger);
+  --analytics-warning: var(--warning);
+  --analytics-success: var(--success);
+
   --analytics-radius: 12px;
   --analytics-transition: 180ms ease;
+
   background: var(--analytics-bg);
   color: var(--analytics-text);
   min-height: 100%;
 }
+
 
 .analytics-page {
   width: 100%;
@@ -152,7 +156,7 @@
 }
 
 .analytics-range-button.is-active {
-  color: #fff;
+  color: var(--analytics-bg);
   background: var(--analytics-primary);
   box-shadow: 0 2px 7px rgba(15, 92, 92, 0.15);
 }
@@ -188,16 +192,25 @@
   margin-bottom: 5px;
 }
 
+
 .analytics-metrics-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
   gap: 14px;
+  width: 100%;
 }
 
 .analytics-metric-card {
   position: relative;
-  overflow: hidden;
+  display: flex;
   min-width: 0;
+  min-height: 176px;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
   padding: 19px;
   border: 1px solid var(--analytics-border);
   border-radius: var(--analytics-radius);
@@ -256,6 +269,7 @@
   line-height: 1.5;
   margin-bottom: 0;
 }
+
 
 .analytics-metric-primary .analytics-metric-icon {
   background: rgba(15, 92, 92, 0.1);
@@ -834,7 +848,7 @@
   border: 0;
   border-radius: 8px;
   background: var(--analytics-primary);
-  color: #fff;
+  color: var(--analytics-bg);
   font: inherit;
   font-size: 11px;
   font-weight: 700;

@@ -76,9 +76,11 @@ const renderMetricCard = ({ label, value, description, icon, accent = "" }) => `
       <span class="analytics-metric-icon">${icon}</span>
       <span class="analytics-metric-label">${label}</span>
     </div>
+
     <div class="analytics-metric-value" data-count="${Number(value) || 0}">
       ${formatNumber(value)}
     </div>
+
     <p class="analytics-metric-description">${description}</p>
   </article>
 `;
@@ -157,13 +159,18 @@ const renderDistribution = (items, key, options = {}) => {
             (item) => `
           <div class="analytics-distribution-item">
             <div class="analytics-distribution-info">
-              <span class="analytics-dot ${options.colorClass || ""}" style="--item-color: ${item.color || "var(--analytics-primary)"}"></span>
+              <span
+                class="analytics-dot ${options.colorClass || ""}"
+                style="--item-color: ${item.color || "var(--analytics-primary)"}"
+              ></span>
               <span>${escapeHTML(item.label)}</span>
             </div>
+
             <div class="analytics-distribution-values">
               <strong>${formatNumber(item.value)}</strong>
               <span>${item.percentage}%</span>
             </div>
+
             <div class="analytics-progress-track">
               <span
                 class="analytics-progress-fill"
@@ -222,6 +229,7 @@ const renderWarrantyAnalytics = (warranty) => {
                   <strong>${escapeHTML(item.productName || item.name || "Product")}</strong>
                   <span>${formatDate(item.warrantyEndDate || item.endDate)}</span>
                 </div>
+
                 <span class="analytics-days-left">
                   ${item.daysRemaining} days left
                 </span>
@@ -298,14 +306,17 @@ const renderServiceAnalytics = (services) => `
         <span>Total service records</span>
         <strong>${formatNumber(services.totalServices)}</strong>
       </div>
+
       <div>
         <span>Total known expenses</span>
         <strong>${formatCurrency(services.totalCost)}</strong>
       </div>
+
       <div>
         <span>Average known expense</span>
         <strong>${formatCurrency(services.averageKnownCost)}</strong>
       </div>
+
       <div>
         <span>Warranty covered</span>
         <strong>${services.warrantyCoveredPercentage}%</strong>
@@ -314,6 +325,7 @@ const renderServiceAnalytics = (services) => `
 
     <div class="analytics-service-types">
       <h4>Service type breakdown</h4>
+
       ${
         services.distribution.length
           ? services.distribution
@@ -324,6 +336,7 @@ const renderServiceAnalytics = (services) => `
                 <span>${escapeHTML(item.label)}</span>
                 <strong>${item.count}</strong>
               </div>
+
               <div class="analytics-progress-track">
                 <span
                   class="analytics-progress-fill"
@@ -354,6 +367,7 @@ const renderServiceAnalytics = (services) => `
                 <strong>${escapeHTML(service.productName || "Product")}</strong>
                 <span>${escapeHTML(service.serviceType || "Service")}</span>
               </div>
+
               <div>
                 <strong>${service.cost == null ? "Not recorded" : formatCurrency(service.cost)}</strong>
                 <span>${formatDate(service.serviceDate)}</span>
@@ -383,6 +397,7 @@ const renderDocumentAnalytics = (documents) => `
         <span>Total documents</span>
         <strong>${formatNumber(documents.totalDocuments)}</strong>
       </div>
+
       <div>
         <span>Document size</span>
         <strong>${formatFileSize(documents.totalSize)}</strong>
@@ -398,12 +413,14 @@ const renderDocumentAnalytics = (documents) => `
             <span>${escapeHTML(item.label)}</span>
             <strong>${item.count}</strong>
           </div>
+
           <div class="analytics-progress-track">
             <span
               class="analytics-progress-fill"
               style="--bar-width: ${item.percentage}%;"
             ></span>
           </div>
+
           <small>${formatFileSize(item.size)}</small>
         </div>
       `,
@@ -427,6 +444,7 @@ const renderDocumentAnalytics = (documents) => `
                 <strong>${escapeHTML(document.name || "Untitled document")}</strong>
                 <span>${escapeHTML(document.category || "Document")}</span>
               </div>
+
               <div>
                 <strong>${formatFileSize(document.size)}</strong>
                 <span>${formatDate(document.createdAt)}</span>
@@ -457,11 +475,13 @@ const renderDateRangeSummary = (dateRange) => `
         <strong>${formatNumber(dateRange.products.total)}</strong>
         <small>${formatCurrency(dateRange.products.purchaseValue)} purchase value</small>
       </div>
+
       <div class="analytics-period-card">
         <span>Services completed</span>
         <strong>${formatNumber(dateRange.services.total)}</strong>
         <small>${formatCurrency(dateRange.services.totalCost)} known expenses</small>
       </div>
+
       <div class="analytics-period-card">
         <span>Documents added</span>
         <strong>${formatNumber(dateRange.documents.total)}</strong>
@@ -507,17 +527,20 @@ const renderMonthlyTrends = (trends) => {
                       style="--bar-height: ${(month.products / maxValue) * 100}%"
                       title="${month.products} products"
                     ></span>
+
                     <span
                       class="analytics-trend-bar analytics-legend-services"
                       style="--bar-height: ${(month.services / maxValue) * 100}%"
                       title="${month.services} services"
                     ></span>
+
                     <span
                       class="analytics-trend-bar analytics-legend-documents"
                       style="--bar-height: ${(month.documents / maxValue) * 100}%"
                       title="${month.documents} documents"
                     ></span>
                   </div>
+
                   <span class="analytics-trend-label">${escapeHTML(month.label)}</span>
                 </div>
               `,
@@ -543,6 +566,7 @@ const renderStorageSummary = (storage) => `
       <h3>Browser storage</h3>
       <p>This estimate represents storage used by this website's origin in your browser, not only your ProofPath account.</p>
     </div>
+
     <div class="analytics-storage-values">
       <strong>${formatFileSize(storage.usage)}</strong>
       <span>Used</span>
@@ -572,6 +596,7 @@ const renderAnalyticsContent = (data) => `
         <span class="analytics-toolbar-label">Reporting period</span>
         <p>Choose a period to filter activity.</p>
       </div>
+
       <div class="analytics-range-controls" role="group" aria-label="Analytics date range">
         ${[
           ["7d", "7D"],
@@ -634,6 +659,7 @@ const renderError = (message) => `
   <div class="analytics-error">
     <h2>Unable to load analytics</h2>
     <p>${escapeHTML(message)}</p>
+
     <button class="analytics-retry-button" type="button" data-analytics-retry>
       Try again
     </button>
@@ -650,22 +676,31 @@ const animateAnalytics = () => {
   if (reducedMotion) return;
 
   const context = window.gsap.context(() => {
-    window.gsap.from(".analytics-metric-card", {
-      y: 18,
+    window.gsap.from(".analytics-hero, .analytics-toolbar", {
       opacity: 0,
-      duration: 0.45,
-      stagger: 0.07,
+      duration: 0.35,
+      stagger: 0.08,
       ease: "power2.out",
     });
 
-    window.gsap.from(".analytics-panel, .analytics-period-card", {
-      y: 14,
+    window.gsap.from(".analytics-metric-card", {
       opacity: 0,
       duration: 0.4,
       stagger: 0.06,
-      delay: 0.12,
       ease: "power2.out",
+      clearProps: "opacity",
     });
+
+    window.gsap.from(
+      ".analytics-panel, .analytics-period-card, .analytics-storage-card",
+      {
+        opacity: 0,
+        duration: 0.4,
+        stagger: 0.06,
+        delay: 0.1,
+        ease: "power2.out",
+      },
+    );
 
     window.gsap.from(".analytics-progress-fill", {
       scaleX: 0,
@@ -707,9 +742,11 @@ const loadAnalytics = async () => {
     attachAnalyticsEvents(content);
   } catch (error) {
     console.error("Analytics loading failed:", error);
+
     content.innerHTML = renderError(
       error.message || "Something went wrong while preparing analytics.",
     );
+
     attachAnalyticsEvents(content);
   }
 };
@@ -738,8 +775,10 @@ const attachAnalyticsEvents = (container) => {
 export const renderAnalyticsPage = () => `
   <div class="app-layout">
     ${renderSidebar()}
+
     <div class="app-main">
       ${renderHeader()}
+
       <main
         class="app-content analytics-content"
         id="app-page-content"
