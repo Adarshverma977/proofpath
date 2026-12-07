@@ -92,7 +92,7 @@ const navigationGroups = [
     items: [
       { label: "Documents Vault", path: "/documents", icon: "documents" },
       { label: "Ownership Transfer", path: "/ownership", icon: "ownership" },
-      { label: "Insights", path: "/insights", icon: "insights" },
+      { label: "Insights", path: "/analytics", icon: "insights" },
       { label: "Notifications", path: "/notifications", icon: "notifications" },
     ],
   },

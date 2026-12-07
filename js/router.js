@@ -60,6 +60,11 @@ import {
 } from "./pages/ownership.js";
 
 import {
+  renderAnalyticsPage,
+  initializeAnalyticsPage,
+} from "./pages/analytics.js";
+
+import {
   renderVerifyEmailPage,
   initializeVerifyEmailPage,
 } from "./pages/verifyEmail.js";
@@ -188,6 +193,12 @@ const routes = {
     styles: ["./css/pages/ownership.css"],
   },
 
+  "/analytics": {
+    render: renderAnalyticsPage,
+    initialize: initializeAnalyticsPage,
+    access: "protected",
+    styles: ["./css/pages/analytics.css"],
+  },
 };
 
 const getCurrentRoute = () => {
