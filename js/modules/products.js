@@ -23,6 +23,20 @@ const PRODUCT_CATEGORIES = Object.freeze([
   "Other",
 ]);
 
+const ALLOWED_PRODUCT_FIELDS = Object.freeze([
+  "name",
+  "brand",
+  "model",
+  "category",
+  "serialNumber",
+  "purchaseDate",
+  "purchasePrice",
+  "warrantyStartDate",
+  "warrantyEndDate",
+  "description",
+  "imageId",
+]);
+
 export class ProductValidationError extends Error {
   constructor(errors) {
     super("Product validation failed.");
@@ -32,11 +46,17 @@ export class ProductValidationError extends Error {
 }
 
 const generateId = () => {
-  if (typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
+  const cryptoAPI = globalThis.crypto;
+
+  if (typeof cryptoAPI?.randomUUID === "function") {
+    return cryptoAPI.randomUUID();
   }
 
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  if (typeof cryptoAPI?.getRandomValues !== "function") {
+    throw new Error("Secure ID generation is unavailable in this browser.");
+  }
+
+  const bytes = cryptoAPI.getRandomValues(new Uint8Array(16));
 
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
     "",
@@ -64,11 +84,23 @@ const getDaysDifference = (startDate, endDate) => {
   const start = Date.UTC(startYear, startMonth - 1, startDay);
   const end = Date.UTC(endYear, endMonth - 1, endDay);
 
-  return Math.round((end - start) / (1000 * 60 * 60 * 24));
+  return Math.round((end - start) / 86400000);
 };
 
 const normalizeString = (value) => {
   return typeof value === "string" ? value.trim() : "";
+};
+
+const normalizePurchasePrice = (value) => {
+  if (
+    value === null ||
+    value === undefined ||
+    (typeof value === "string" && !value.trim())
+  ) {
+    return "";
+  }
+
+  return Number(value);
 };
 
 const normalizeProductData = (data) => {
@@ -79,12 +111,7 @@ const normalizeProductData = (data) => {
     category: normalizeString(data.category),
     serialNumber: normalizeString(data.serialNumber),
     purchaseDate: normalizeString(data.purchaseDate),
-    purchasePrice:
-      data.purchasePrice === "" ||
-      data.purchasePrice === null ||
-      data.purchasePrice === undefined
-        ? ""
-        : Number(data.purchasePrice),
+    purchasePrice: normalizePurchasePrice(data.purchasePrice),
     warrantyStartDate: normalizeString(data.warrantyStartDate),
     warrantyEndDate: normalizeString(data.warrantyEndDate),
     description: normalizeString(data.description),
@@ -92,10 +119,14 @@ const normalizeProductData = (data) => {
   };
 };
 
+const isValidObject = (value) => {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+};
+
 const getAuthenticatedUser = () => {
   const user = getCurrentUser();
 
-  if (!user?.id) {
+  if (!user?.id || typeof user.id !== "string") {
     throw new Error("You must be logged in to manage products.");
   }
 
@@ -109,10 +140,14 @@ const getStoredProducts = () => {
     return [];
   }
 
-  return products;
+  return products.filter((product) => isValidObject(product));
 };
 
 const saveProducts = (products) => {
+  if (!Array.isArray(products)) {
+    throw new TypeError("Products must be stored as an array.");
+  }
+
   const saved = setItem(STORAGE_KEYS.PRODUCTS, products);
 
   if (!saved) {
@@ -120,6 +155,10 @@ const saveProducts = (products) => {
   }
 
   return products;
+};
+
+const getUserProducts = (userId) => {
+  return getStoredProducts().filter((product) => product.userId === userId);
 };
 
 const getStoredQRIdentities = () => {
@@ -142,9 +181,10 @@ const revokeProductQRIdentities = (productId, userId) => {
 
   const updatedIdentities = identities.map((identity) => {
     if (
+      !isValidObject(identity) ||
       identity.productId !== productId ||
       identity.ownerId !== userId ||
-      !identity.isActive
+      identity.isActive !== true
     ) {
       return identity;
     }
@@ -170,30 +210,37 @@ const revokeProductQRIdentities = (productId, userId) => {
   };
 };
 
-const getUserProducts = (userId) => {
-  return getStoredProducts().filter((product) => product.userId === userId);
-};
-
 const hasDuplicateSerialNumber = (
   serialNumber,
   userId,
   excludeProductId = null,
 ) => {
-  if (!serialNumber) {
+  const normalizedSerial = normalizeString(serialNumber).toLowerCase();
+
+  if (!normalizedSerial) {
     return false;
   }
 
-  const normalizedSerial = serialNumber.toLowerCase();
+  return getUserProducts(userId).some((product) => {
+    const existingSerial = normalizeString(product.serialNumber).toLowerCase();
 
-  return getUserProducts(userId).some(
-    (product) =>
-      product.serialNumber?.toLowerCase() === normalizedSerial &&
-      product.id !== excludeProductId,
-  );
+    return (
+      existingSerial === normalizedSerial && product.id !== excludeProductId
+    );
+  });
 };
 
 export const validateProduct = (data, userId, excludeProductId = null) => {
   const errors = {};
+
+  if (!isValidObject(data)) {
+    return {
+      isValid: false,
+      errors: {
+        general: "Product data must be a valid object.",
+      },
+    };
+  }
 
   if (!isRequired(data.name)) {
     errors.name = "Product name is required.";
@@ -222,11 +269,8 @@ export const validateProduct = (data, userId, excludeProductId = null) => {
   if (!hasMaxLength(data.serialNumber, 100)) {
     errors.serialNumber = "Serial number cannot exceed 100 characters.";
   } else if (
-    hasDuplicateSerialNumber(
-      normalizeString(data.serialNumber),
-      userId,
-      excludeProductId,
-    )
+    userId &&
+    hasDuplicateSerialNumber(data.serialNumber, userId, excludeProductId)
   ) {
     errors.serialNumber = "This serial number already exists.";
   }
@@ -242,7 +286,8 @@ export const validateProduct = (data, userId, excludeProductId = null) => {
   if (!isRequired(data.purchasePrice)) {
     errors.purchasePrice = "Purchase price is required.";
   } else if (!isNonNegativeNumber(data.purchasePrice)) {
-    errors.purchasePrice = "Purchase price cannot be negative.";
+    errors.purchasePrice =
+      "Purchase price must be a valid non-negative number.";
   }
 
   if (data.warrantyStartDate && !isValidDate(data.warrantyStartDate)) {
@@ -269,6 +314,7 @@ export const validateProduct = (data, userId, excludeProductId = null) => {
     data.warrantyStartDate &&
     data.purchaseDate &&
     isValidDate(data.warrantyStartDate) &&
+    isValidDate(data.purchaseDate) &&
     data.warrantyStartDate < data.purchaseDate
   ) {
     errors.warrantyStartDate =
@@ -286,26 +332,35 @@ export const validateProduct = (data, userId, excludeProductId = null) => {
 };
 
 export const getWarrantyStatus = (product) => {
-  if (!product?.warrantyEndDate || !isValidDate(product.warrantyEndDate)) {
+  if (!isValidObject(product)) {
+    return "unknown";
+  }
+
+  const { warrantyStartDate, warrantyEndDate } = product;
+
+  if (!warrantyEndDate || !isValidDate(warrantyEndDate)) {
+    return "unknown";
+  }
+
+  if (warrantyStartDate && !isValidDate(warrantyStartDate)) {
+    return "unknown";
+  }
+
+  if (warrantyStartDate && warrantyStartDate > warrantyEndDate) {
     return "unknown";
   }
 
   const today = getTodayDate();
-  const warrantyStartDate = product.warrantyStartDate;
 
-  if (
-    warrantyStartDate &&
-    isValidDate(warrantyStartDate) &&
-    today < warrantyStartDate
-  ) {
+  if (warrantyStartDate && today < warrantyStartDate) {
     return "upcoming";
   }
 
-  if (product.warrantyEndDate < today) {
+  if (warrantyEndDate < today) {
     return "expired";
   }
 
-  const remainingDays = getDaysDifference(today, product.warrantyEndDate);
+  const remainingDays = getDaysDifference(today, warrantyEndDate);
 
   if (remainingDays === null) {
     return "unknown";
@@ -319,7 +374,11 @@ export const getWarrantyStatus = (product) => {
 };
 
 export const getWarrantyDaysRemaining = (product) => {
-  if (!product?.warrantyEndDate || !isValidDate(product.warrantyEndDate)) {
+  if (
+    !isValidObject(product) ||
+    !product.warrantyEndDate ||
+    !isValidDate(product.warrantyEndDate)
+  ) {
     return null;
   }
 
@@ -329,7 +388,7 @@ export const getWarrantyDaysRemaining = (product) => {
 export const addProduct = (data) => {
   const user = getAuthenticatedUser();
 
-  if (!data || typeof data !== "object" || Array.isArray(data)) {
+  if (!isValidObject(data)) {
     throw new TypeError("Product data must be a valid object.");
   }
 
@@ -363,9 +422,12 @@ export const addProduct = (data) => {
 export const getProducts = () => {
   const user = getAuthenticatedUser();
 
-  return getUserProducts(user.id).sort(
-    (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
-  );
+  return getUserProducts(user.id).sort((a, b) => {
+    const firstDate = Date.parse(a.createdAt) || 0;
+    const secondDate = Date.parse(b.createdAt) || 0;
+
+    return secondDate - firstDate;
+  });
 };
 
 export const getProductById = (productId) => {
@@ -385,7 +447,7 @@ export const updateProduct = (productId, updates) => {
     throw new TypeError("A valid product ID is required.");
   }
 
-  if (!updates || typeof updates !== "object" || Array.isArray(updates)) {
+  if (!isValidObject(updates)) {
     throw new TypeError("Product updates must be a valid object.");
   }
 
@@ -402,23 +464,9 @@ export const updateProduct = (productId, updates) => {
 
   const existingProduct = products[actualIndex];
 
-  const allowedFields = [
-    "name",
-    "brand",
-    "model",
-    "category",
-    "serialNumber",
-    "purchaseDate",
-    "purchasePrice",
-    "warrantyStartDate",
-    "warrantyEndDate",
-    "description",
-    "imageId",
-  ];
-
   const safeUpdates = {};
 
-  allowedFields.forEach((field) => {
+  ALLOWED_PRODUCT_FIELDS.forEach((field) => {
     if (Object.hasOwn(updates, field)) {
       safeUpdates[field] = updates[field];
     }
@@ -483,7 +531,9 @@ export const prepareProductOwnershipTransfer = ({
     throw new Error("Stored ownership transfer records are invalid.");
   }
 
-  const transfer = transfers.find((item) => item.id === transferId);
+  const transfer = transfers.find(
+    (item) => isValidObject(item) && item.id === transferId,
+  );
 
   if (
     !transfer ||
@@ -497,7 +547,8 @@ export const prepareProductOwnershipTransfer = ({
 
   if (
     !transfer.expiresAt ||
-    new Date(transfer.expiresAt).getTime() <= Date.now()
+    !Number.isFinite(Date.parse(transfer.expiresAt)) ||
+    Date.parse(transfer.expiresAt) <= Date.now()
   ) {
     throw new Error("This ownership transfer has expired.");
   }
@@ -588,8 +639,9 @@ export const searchProducts = (query) => {
       product.description,
     ];
 
-    return searchableFields.some((value) =>
-      value?.toLowerCase().includes(searchTerm),
+    return searchableFields.some(
+      (value) =>
+        typeof value === "string" && value.toLowerCase().includes(searchTerm),
     );
   });
 };
@@ -644,8 +696,10 @@ export const getProductStats = () => {
 
     stats.totalPurchaseValue += Number(product.purchasePrice) || 0;
 
-    stats.categoryDistribution[product.category] =
-      (stats.categoryDistribution[product.category] || 0) + 1;
+    const category = product.category;
+
+    stats.categoryDistribution[category] =
+      (stats.categoryDistribution[category] || 0) + 1;
   });
 
   return stats;
