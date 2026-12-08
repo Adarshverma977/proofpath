@@ -55,12 +55,6 @@ const renderAddProductContent = () => {
   return `
     <div class="add-product-page">
 
-      <div class="add-product-breadcrumb">
-        <a href="#/dashboard">Dashboard</a>
-        <span>/</span>
-        <span>Add product</span>
-      </div>
-
       <section class="add-product-heading">
         <div>
           <span class="add-product-eyebrow">PRODUCT MANAGEMENT</span>
@@ -508,6 +502,57 @@ const getFormData = (form) => {
   };
 };
 
+const initializeAddProductAnimations = () => {
+  const page = document.querySelector(".add-product-page");
+
+  if (!page) return () => {};
+
+  const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (mediaQuery.matches) return () => {};
+
+  const animatedElements = [
+    ...page.querySelectorAll(
+      ".add-product-heading, .add-product-section, .add-product-sidebar-card, .add-product-sidebar-tip",
+    ),
+  ];
+
+  animatedElements.forEach((element, index) => {
+    element.classList.add("add-product-animate");
+
+    element.style.setProperty(
+      "--animation-delay",
+      `${Math.min(index * 100, 500)}ms`,
+    );
+  });
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    {
+      threshold: 0.08,
+      rootMargin: "0px 0px -30px 0px",
+    },
+  );
+
+  animatedElements.forEach((element) => observer.observe(element));
+
+  return () => {
+    observer.disconnect();
+
+    animatedElements.forEach((element) => {
+      element.classList.remove("add-product-animate", "is-visible");
+      element.style.removeProperty("--animation-delay");
+    });
+  };
+};
+
 const initializeAddProductInteractions = () => {
   const form = document.getElementById("add-product-form");
   const saveButton = document.getElementById("save-product-button");
@@ -751,7 +796,9 @@ const initializeAddProductInteractions = () => {
       { signal },
     );
 
-    input.addEventListener("change", () => handler(input.files[0]), { signal });
+    input.addEventListener("change", () => handler(input.files[0]), {
+      signal,
+    });
   };
 
   connectUploadZone(imageZone, imageInput, handleImageSelection);
@@ -957,10 +1004,12 @@ export function initializeAddProductPage() {
   const cleanupSidebar = initializeSidebar();
   const cleanupHeader = initializeHeader();
   const cleanupInteractions = initializeAddProductInteractions();
+  const cleanupAnimations = initializeAddProductAnimations();
 
   return () => {
     cleanupSidebar?.();
     cleanupHeader?.();
     cleanupInteractions?.();
+    cleanupAnimations?.();
   };
 }
