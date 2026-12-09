@@ -183,14 +183,7 @@ const renderCategoryOptions = () => {
 
 const renderDocumentsContent = () => {
   return `
-    <div class="documents-page">
-
-      <div class="documents-breadcrumb">
-        <a href="#/dashboard">Dashboard</a>
-        <span>/</span>
-        <span>Documents Vault</span>
-      </div>
-
+  
       <section class="documents-heading">
         <div>
           <span class="documents-eyebrow">YOUR DIGITAL RECORDS</span>
