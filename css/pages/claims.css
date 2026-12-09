@@ -1405,3 +1405,601 @@
 .claim-form-panel::-webkit-scrollbar {
   display: none;
 }
+
+.claims-content {
+  width: 94%;
+  min-width: 0;
+}
+
+.claims-page {
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  margin: 0;
+  padding: clamp(18px, 2vw, 30px);
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+}
+
+.claims-page::before {
+  content: "";
+  position: absolute;
+  top: -180px;
+  right: -130px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: 0.045;
+  filter: blur(100px);
+  pointer-events: none;
+  z-index: -1;
+  animation: claimsAmbient 12s ease-in-out infinite alternate;
+}
+
+.claims-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+.claims-breadcrumb {
+  animation: claimsFadeUp 500ms ease both;
+}
+
+.claims-heading {
+  animation: claimsFadeUp 600ms 70ms ease both;
+}
+
+.claims-toolbar {
+  animation: claimsFadeUp 650ms 140ms ease both;
+}
+
+.claims-results-header {
+  animation: claimsFadeUp 650ms 180ms ease both;
+}
+
+.claims-page .btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    background 220ms ease,
+    border-color 220ms ease;
+}
+
+.claims-page .btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.19) 50%,
+    transparent 75%
+  );
+  transform: translateX(-120%);
+  transition: transform 550ms ease;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.claims-page .btn:hover::before {
+  transform: translateX(120%);
+}
+
+.claims-page .btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.12);
+}
+
+.claims-page .btn-secondary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.claims-page .btn-danger:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.claim-stat-card {
+  position: relative;
+  overflow: hidden;
+  animation: claimsCardReveal 650ms cubic-bezier(.2, .75, .25, 1) both;
+  transition:
+    transform 300ms cubic-bezier(.2, .75, .25, 1),
+    border-color 250ms ease,
+    box-shadow 300ms ease;
+}
+
+.claim-stat-card:nth-child(1) { animation-delay: 80ms; }
+.claim-stat-card:nth-child(2) { animation-delay: 140ms; }
+.claim-stat-card:nth-child(3) { animation-delay: 200ms; }
+.claim-stat-card:nth-child(4) { animation-delay: 260ms; }
+.claim-stat-card:nth-child(5) { animation-delay: 320ms; }
+
+.claim-stat-card::after {
+  content: "";
+  position: absolute;
+  top: -45px;
+  right: -45px;
+  width: 115px;
+  height: 115px;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: 0;
+  filter: blur(45px);
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+
+.claim-stat-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--primary);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.07);
+}
+
+.claim-stat-card:hover::after {
+  opacity: 0.16;
+}
+
+.claim-stat-icon {
+  transition:
+    transform 300ms cubic-bezier(.2, .75, .25, 1),
+    border-radius 300ms ease;
+}
+
+.claim-stat-card:hover .claim-stat-icon {
+  transform: scale(1.09) rotate(-5deg);
+  border-radius: 14px;
+}
+
+.claim-stat-card strong {
+  transition: color 250ms ease;
+}
+
+.claim-stat-card:hover strong {
+  color: var(--primary);
+}
+
+.claims-search {
+  transition:
+    border-color 250ms ease,
+    box-shadow 250ms ease,
+    transform 250ms ease;
+}
+
+.claims-search:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 13%, transparent);
+  transform: translateY(-1px);
+}
+
+.claims-search svg {
+  flex-shrink: 0;
+  transition: color 200ms ease, transform 200ms ease;
+}
+
+.claims-search:focus-within svg {
+  color: var(--primary);
+  transform: scale(1.08);
+}
+
+.claims-filters select {
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background 200ms ease;
+}
+
+.claims-filters select:hover {
+  border-color: var(--primary);
+}
+
+.claims-filters select:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.claim-card {
+  position: relative;
+  overflow: hidden;
+  animation: claimsCardReveal 650ms cubic-bezier(.2, .75, .25, 1) both;
+  transition:
+    transform 300ms cubic-bezier(.2, .75, .25, 1),
+    border-color 250ms ease,
+    box-shadow 300ms ease;
+}
+
+.claim-card:nth-child(1) { animation-delay: 80ms; }
+.claim-card:nth-child(2) { animation-delay: 140ms; }
+.claim-card:nth-child(3) { animation-delay: 200ms; }
+.claim-card:nth-child(4) { animation-delay: 260ms; }
+.claim-card:nth-child(5) { animation-delay: 320ms; }
+.claim-card:nth-child(6) { animation-delay: 380ms; }
+
+.claim-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--primary);
+  transition: width 400ms ease;
+}
+
+.claim-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--primary);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.075);
+}
+
+.claim-card:hover::before {
+  width: 100%;
+}
+
+.claim-product-icon {
+  transition:
+    transform 300ms ease,
+    background 300ms ease;
+}
+
+.claim-card:hover .claim-product-icon {
+  transform: scale(1.08) rotate(-4deg);
+  background: var(--surface-2);
+}
+
+.claim-card-info h3 {
+  transition: color 200ms ease;
+}
+
+.claim-card:hover .claim-card-info h3 {
+  color: var(--primary);
+}
+
+.claim-status-badge {
+  transition: transform 200ms ease;
+}
+
+.claim-card:hover .claim-status-badge {
+  transform: translateY(-1px);
+}
+
+.claim-details-button {
+  transition:
+    gap 200ms ease,
+    color 200ms ease;
+}
+
+.claim-details-button:hover {
+  color: var(--primary-hover);
+}
+
+.claim-status-dot {
+  animation: claimsStatusPulse 2.2s ease-in-out infinite;
+}
+
+.claim-status-badge.is-approved .claim-status-dot,
+.claim-status-badge.is-resolved .claim-status-dot,
+.claim-status-badge.is-rejected .claim-status-dot {
+  animation: none;
+}
+
+.claim-empty-state {
+  animation: claimsFadeUp 550ms ease both;
+}
+
+.claim-empty-icon {
+  animation: claimsFloat 3.5s ease-in-out infinite;
+  transition: transform 250ms ease;
+}
+
+.claim-empty-state:hover .claim-empty-icon {
+  transform: scale(1.07);
+}
+
+.claim-form-overlay {
+  background: rgba(10, 12, 11, 0.66);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+.claim-form-panel {
+  transform-origin: center;
+  animation: claimsModalReveal 350ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.claim-form-header {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.claim-icon-button {
+  transition:
+    transform 200ms ease,
+    background 200ms ease,
+    color 200ms ease;
+}
+
+.claim-icon-button:hover {
+  transform: rotate(90deg);
+}
+
+.claim-form-field input:not([type="file"]),
+.claim-form-field select,
+.claim-form-field textarea {
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background 200ms ease;
+}
+
+.claim-form-field input:focus,
+.claim-form-field select:focus,
+.claim-form-field textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.claim-upload-zone {
+  position: relative;
+  overflow: hidden;
+  transition:
+    border-color 250ms ease,
+    background 250ms ease,
+    transform 250ms ease;
+}
+
+.claim-upload-zone:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  background: var(--surface-2);
+}
+
+.claim-upload-zone:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.claim-selected-file {
+  animation: claimsFadeUp 250ms ease both;
+  transition: border-color 200ms ease;
+}
+
+.claim-selected-file:hover {
+  border-color: var(--primary);
+}
+
+.claim-detail-overlay {
+  background: rgba(10, 12, 11, 0.66);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+.claim-detail-panel {
+  animation: claimsDrawerReveal 380ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.claim-detail-section {
+  animation: claimsFadeUp 400ms ease both;
+}
+
+.claim-detail-section:nth-child(2) { animation-delay: 60ms; }
+.claim-detail-section:nth-child(3) { animation-delay: 120ms; }
+.claim-detail-section:nth-child(4) { animation-delay: 180ms; }
+
+.claim-document-item {
+  transition:
+    border-color 200ms ease,
+    transform 200ms ease,
+    background 200ms ease;
+}
+
+.claim-document-item:hover {
+  border-color: var(--primary);
+  transform: translateX(3px);
+}
+
+.claim-timeline-marker {
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.claim-timeline-item:hover .claim-timeline-marker {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.claim-feedback-message {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: claimsToastReveal 350ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.claim-form-panel,
+.claim-detail-body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.claim-form-panel::-webkit-scrollbar,
+.claim-detail-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.claim-form-panel::-webkit-scrollbar-thumb,
+.claim-detail-body::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 20px;
+}
+
+@keyframes claimsFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes claimsCardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes claimsModalReveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes claimsDrawerReveal {
+  from {
+    opacity: 0;
+    transform: translateX(45px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes claimsToastReveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes claimsAmbient {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+
+  to {
+    transform: translate(-50px, 35px) scale(1.2);
+  }
+}
+
+@keyframes claimsFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes claimsStatusPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 currentColor;
+  }
+
+  50% {
+    box-shadow: 0 0 0 4px transparent;
+  }
+}
+
+@media (min-width: 1400px) {
+  .claims-page {
+    padding: 30px 36px;
+  }
+
+  .claims-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .claim-stat-card {
+    min-height: 122px;
+  }
+}
+
+@media (max-width: 768px) {
+  .claims-page {
+    padding: 18px 16px;
+  }
+
+  .claim-card:hover,
+  .claim-stat-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .claims-page::before {
+    width: 250px;
+    height: 250px;
+  }
+}
+
+@media (max-width: 480px) {
+  .claims-page {
+    padding: 16px 12px;
+  }
+
+  .claim-form-overlay {
+    backdrop-filter: blur(6px);
+  }
+
+  .claim-detail-overlay {
+    backdrop-filter: blur(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .claims-page::before,
+  .claims-page *,
+  .claims-page *::before,
+  .claims-page *::after,
+  .claim-form-overlay,
+  .claim-form-panel,
+  .claim-detail-overlay,
+  .claim-detail-panel,
+  .claim-feedback-message {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .claim-card,
+  .claim-stat-card {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Hide scrollbar but keep scrolling enabled */
+.claim-form-modal {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.claim-form-modal::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}

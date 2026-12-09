@@ -556,13 +556,7 @@ const renderClaimsContent = () => {
   const stats = getClaimStats();
 
   return `
-    <div class="claims-page">
-      <div class="claims-breadcrumb">
-        <a href="#/dashboard">Dashboard</a>
-        <span>/</span>
-        <span>Claims</span>
-      </div>
-
+    
       <div class="claims-heading">
         <div>
           <span class="claim-eyebrow">WARRANTY MANAGEMENT</span>
