@@ -771,3 +771,184 @@
     transition: none;
   }
 }
+
+/* Match dashboard content width */
+.warranty-content {
+  width: 94%;
+  max-width: none;
+}
+
+.warranty-page {
+  width: 100%;
+  max-width: 1588px;
+  margin: 0 auto;
+}
+
+/* Compact hero spacing */
+.warranty-heading {
+  padding: 0;
+  margin-bottom: 28px;
+  animation: warrantyFadeUp 0.45s ease both;
+}
+
+.warranty-heading h1 {
+  font-size: clamp(29px, 3vw, 38px);
+  letter-spacing: -0.05em;
+}
+
+.warranty-heading p {
+  max-width: 620px;
+  margin-top: 8px;
+}
+
+/* Statistics */
+.warranty-stats {
+  gap: 16px;
+  margin-bottom: 24px;
+  animation: warrantyFadeUp 0.5s ease 0.05s both;
+}
+
+.warranty-stat-card {
+  min-height: 100px;
+  padding: 16px;
+  border-radius: 14px;
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.warranty-stat-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.045);
+}
+
+/* Toolbar */
+.warranty-toolbar {
+  margin-bottom: 26px;
+  padding: 15px;
+  border-radius: 14px;
+  animation: warrantyFadeUp 0.5s ease 0.1s both;
+}
+
+.warranty-search,
+.warranty-filter-control select {
+  height: 43px;
+  border-radius: 9px;
+}
+
+/* Results */
+.warranty-results-header {
+  margin-top: 0;
+  margin-bottom: 17px;
+  animation: warrantyFadeUp 0.5s ease 0.15s both;
+}
+
+.warranty-results-header h2 {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+
+/* Cards */
+.warranty-grid {
+  gap: 18px;
+}
+
+.warranty-card {
+  padding: 19px;
+  border-radius: 14px;
+  animation: warrantyCardEnter 0.45s ease both;
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.warranty-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.055);
+}
+
+.warranty-card-image {
+  width: 70px;
+  height: 70px;
+  border-radius: 12px;
+}
+
+.warranty-progress-track {
+  height: 7px;
+}
+
+.warranty-progress-fill {
+  transform-origin: left;
+  animation: warrantyProgressEnter 0.8s ease both;
+}
+
+/* Animations */
+@keyframes warrantyFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes warrantyCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes warrantyProgressEnter {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .warranty-page {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .warranty-heading {
+    margin-bottom: 22px;
+  }
+
+  .warranty-stats {
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .warranty-toolbar {
+    margin-bottom: 22px;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .warranty-page *,
+  .warranty-page *::before,
+  .warranty-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -259,14 +259,7 @@ const renderWarrantyEmptyState = (hasFilters) => {
 
 const renderWarrantyContent = () => {
   return `
-    <div class="warranty-page">
-
-      <div class="warranty-breadcrumb">
-        <a href="#/dashboard">Dashboard</a>
-        <span>/</span>
-        <span>Warranties</span>
-      </div>
-
+  
       <section class="warranty-heading">
 
         <div>
