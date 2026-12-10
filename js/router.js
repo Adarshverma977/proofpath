@@ -65,6 +65,11 @@ import {
 } from "./pages/analytics.js";
 
 import {
+  renderNotificationsPage,
+  initializeNotificationsPage,
+} from "./pages/notifications.js";
+
+import {
   renderVerifyEmailPage,
   initializeVerifyEmailPage,
 } from "./pages/verifyEmail.js";
@@ -198,6 +203,13 @@ const routes = {
     initialize: initializeAnalyticsPage,
     access: "protected",
     styles: ["./css/pages/analytics.css"],
+  },
+
+  "/notifications": {
+    render: renderNotificationsPage,
+    initialize: initializeNotificationsPage,
+    access: "protected",
+    styles: ["./css/pages/notifications.css"],
   },
 };
 
